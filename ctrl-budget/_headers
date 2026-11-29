@@ -1,0 +1,44 @@
+# En-têtes de sécurité pour Cloudflare Pages.
+# Mêmes règles que vercel.json : garder les deux fichiers identiques tant que
+# le site tourne sur les deux hébergeurs.
+#
+# Cloudflare redirige /app.html vers /app (et pareil pour les autres pages),
+# d'où les deux adresses pour chaque page de l'appli plus bas.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co https://esm.sh https://api.frankfurter.app https://open.er-api.com blob:; worker-src 'self' blob: https://esm.sh; child-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Pages de l'appli : jamais gardées en cache, jamais indexées par les moteurs de recherche.
+/app
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/app.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/onboarding
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/onboarding.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/connexion
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/connexion.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
