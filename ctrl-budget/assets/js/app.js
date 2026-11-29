@@ -1,110 +1,19 @@
-import { sb, sessionRequise, deconnexion, messageErreur, colonneManquante } from './supabase.js';
+import { messageErreur, sb, deconnexion, sessionRequise } from './supabase.js';
 import { toast, ech, ouvrirModale, fermerModale, confirmer } from './ui.js';
 import { t, LANGUES, langueCourante, setLangue } from './i18n.js';
-import { listeDevises, nomDevise, tauxChange } from './devises.js';
+import { listeDevises, tauxChange } from './devises.js';
 import {
-  CATEGORIES_CLES, NATURES_CLES, TYPES_REVENU_CLES, categorie, libelleNature, classeNature,
-  libelleTypeRevenu, deviner, euro, euroArrondi, pourcent, dateFr, setDevise, deviseCourante,
-  cleMois, moisCourant, libelleMois, libelleMoisCourt, moisPrecedent, moisSuivant, moisDepuisCle,
-  joursDuMois, mensualitesRestantes, synthese, cumulParJour, repartition, chargesDuMois,
-  soldeEpargne, somme, montantValide, nettoyerLibelle, versCSV, telechargerCSV
+  synthese, moisPrecedent, repartition, libelleMoisCourt, euro, pourcent, euroArrondi,
+  cumulParJour, joursDuMois, libelleMois, mensualitesRestantes, somme, chargesDuMois,
+  NATURES_CLES, libelleNature, categorie, dateFr, classeNature, soldeEpargne, deviseCourante,
+  libelleTypeRevenu, deviner, nettoyerLibelle, montantValide, moisCourant, moisDepuisCle,
+  setDevise, telechargerCSV, versCSV, moisSuivant
 } from './helpers.js';
 import { courbeComparaison, donut, barres } from './charts.js';
-
-const vue = document.getElementById('vue');
-
-const etat = {
-  session: null,
-  profil: null,
-  charges: [],
-  revenus: [],
-  depenses: [],
-  epargne: [],
-  mois: moisCourant(),
-  onglet: 'tableau',
-  filtreNature: 'tout'
-};
-
-const uid = () => etat.session.user.id;
-
-const optionsNature = (sel) => NATURES_CLES.map((k) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ech(libelleNature(k))}</option>`).join('');
-const optionsCategorie = (sel) => CATEGORIES_CLES.map((k) => { const c = categorie(k); return `<option value="${k}" ${sel === k ? 'selected' : ''}>${ech(c.emoji + ' ' + c.libelle)}</option>`; }).join('');
-const optionsTypeRevenu = (sel) => TYPES_REVENU_CLES.map((k) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ech(libelleTypeRevenu(k))}</option>`).join('');
-
-/* ====================== Écriture en base ====================== */
-
-/* Colonnes ajoutées par les migrations : si la base ne les connaît pas
-   encore, la ligne est enregistrée sans elles plutôt que perdue. */
-const COLONNES_OPTIONNELLES = ['date_debut', 'derniere_conversion', 'epargne_initiale', 'langue', 'devise'];
-
-/* Dernière ligne réellement écrite, relue depuis la base. */
-let derniereLigneEcrite = null;
-
-/* Renvoie null et la ligne écrite, ou une erreur exploitable. On demande
-   toujours la ligne en retour : sans elle, impossible de distinguer un
-   enregistrement réussi d'une ligne refusée en silence. */
-async function ecrire(table, donnees, id) {
-  const envoyer = (contenu) => (id
-    ? sb.from(table).update(contenu).eq('id', id).select()
-    : sb.from(table).insert({ ...contenu, user_id: uid() }).select());
-
-  const vide = { message: `Aucune ligne enregistrée dans « ${table} ». La base a accepté la requête sans écrire, ce qui vient en général d'une règle RLS incomplète sur cette table.` };
-
-  let { data, error } = await envoyer(donnees);
-  if (!error) {
-    derniereLigneEcrite = data && data[0] ? data[0] : null;
-    return derniereLigneEcrite ? null : vide;
-  }
-
-  const colonne = colonneManquante(error);
-  if (colonne && Object.prototype.hasOwnProperty.call(donnees, colonne) && COLONNES_OPTIONNELLES.includes(colonne)) {
-    const allege = { ...donnees };
-    delete allege[colonne];
-    const seconde = await envoyer(allege);
-    if (!seconde.error) {
-      derniereLigneEcrite = seconde.data && seconde.data[0] ? seconde.data[0] : null;
-      if (!derniereLigneEcrite) return vide;
-      toast(t('common.savedWithout', { c: colonne }), 'neutre');
-      return null;
-    }
-    return seconde.error;
-  }
-
-  console.error(`Échec d'écriture sur ${table}`, error);
-  return error;
-}
-
-/* ====================== Chargement ====================== */
-
-async function charger() {
-  const debut = moisPrecedent(etat.mois, 11) + '-01';
-
-  const [profil, charges, revenus, depenses, epargne] = await Promise.all([
-    sb.from('profiles').select('*').eq('id', uid()).maybeSingle(),
-    sb.from('charges').select('*').order('montant', { ascending: false }),
-    sb.from('revenus').select('*').order('montant', { ascending: false }),
-    sb.from('depenses').select('*').gte('date', debut).order('date', { ascending: false }),
-    sb.from('epargne_mouvements').select('*').order('date', { ascending: false })
-  ]);
-
-  if (charges.error || revenus.error || depenses.error) {
-    console.error(charges.error || revenus.error || depenses.error);
-    toast(t('common.loadError'), 'ko');
-    return false;
-  }
-
-  etat.profil = profil.data || { prenom: null, objectif_epargne: 0, onboarding_done: false, devise: 'EUR', langue: langueCourante(), epargne_initiale: 0 };
-  etat.charges = charges.data || [];
-  etat.revenus = revenus.data || [];
-  etat.depenses = depenses.data || [];
-  /* La table épargne peut manquer si la migration n'a pas encore été jouée. */
-  etat.epargne = epargne.error ? [] : (epargne.data || []);
-
-  setDevise(etat.profil.devise || 'EUR');
-  if (etat.profil.langue && etat.profil.langue !== langueCourante()) setLangue(etat.profil.langue);
-
-  return true;
-}
+import { charger, vue, etat, ecrire, derniereLigneEcrite, uid, brancherEcran } from './app/etat.js';
+import {
+  titrePage, selecteurMois, videHtml, optionsNature, optionsCategorie, optionsTypeRevenu
+} from './app/gabarits.js';
 
 async function rafraichir() {
   try {
@@ -153,26 +62,6 @@ function traduireCoquille() {
   if (profil) profil.textContent = t('nav.profile');
 }
 
-function selecteurMois() {
-  const courant = etat.mois === moisCourant();
-  return `
-  <div class="bloc-mois">
-    <div class="selecteur-mois">
-      <button data-mois="-1" aria-label="${ech(t('common.prevMonth'))}">‹</button>
-      <button class="selecteur-label" data-choisir-mois aria-label="${ech(t('common.chooseMonth'))}">${ech(libelleMois(etat.mois))}</button>
-      <button data-mois="1" aria-label="${ech(t('common.nextMonth'))}">›</button>
-    </div>
-    ${courant ? '' : `<button class="btn btn-fantome btn-sm" data-mois-courant>↺ ${ech(t('common.thisMonth'))}</button>`}
-  </div>`;
-}
-
-const titrePage = (titre, sousTitre, droite = '') => `
-  <div class="app-titre">
-    <div><h1>${ech(titre)}</h1><p>${ech(sousTitre)}</p></div>
-    <div class="app-actions">${droite}</div>
-  </div>`;
-
-const videHtml = (titre, texte) => `<div class="vide"><strong>${ech(titre)}</strong>${ech(texte)}</div>`;
 
 /* ---------------------- Tableau de bord ---------------------- */
 
@@ -1240,6 +1129,8 @@ function brancher() {
     await rafraichir();
   });
 }
+
+brancherEcran({ rafraichir, rendre });
 
 /* ====================== Démarrage ====================== */
 
