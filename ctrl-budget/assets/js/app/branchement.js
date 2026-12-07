@@ -13,6 +13,7 @@ import {
   ouvrirSoldeInitial, ouvrirCorrectionSolde, ouvrirMotDePasse
 } from './formulaires/compte.js';
 import { ouvrirChoixMois, changerDevise } from './reglages.js';
+import { installer } from '../hors-ligne.js';
 import { supprimerCompte, exporter } from './exports.js';
 
 /* ====================== Branchement ====================== */
@@ -95,6 +96,8 @@ export function brancher() {
       await rafraichir();
     };
   });
+
+  vue.querySelectorAll('[data-installer]').forEach((b) => { b.onclick = async () => { await installer(); rendre(); }; });
 
   vue.querySelectorAll('[data-export]').forEach((b) => { b.onclick = () => exporter(b.dataset.export); });
 

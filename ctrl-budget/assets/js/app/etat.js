@@ -3,6 +3,7 @@ import { sb, colonneManquante } from '../supabase.js';
 import { toast } from '../ui.js';
 import { t, langueCourante, setLangue } from '../i18n.js';
 import { moisCourant, moisPrecedent, setDevise } from '../helpers.js';
+import { erreurReseau, garderCopie, lireCopie, enAttente, mettreEnAttente, envoyerAttente, bandeau } from '../hors-ligne.js';
 
 export const vue = document.getElementById('vue');
 
@@ -15,7 +16,8 @@ export const etat = {
   epargne: [],
   mois: moisCourant(),
   onglet: 'tableau',
-  filtreNature: 'tout'
+  filtreNature: 'tout',
+  horsLigne: false
 };
 
 export const uid = () => etat.session.user.id;
@@ -33,6 +35,16 @@ export let derniereLigneEcrite = null;
    toujours la ligne en retour : sans elle, impossible de distinguer un
    enregistrement réussi d'une ligne refusée en silence. */
 export async function ecrire(table, donnees, id) {
+  /* Sans réseau, une nouvelle dépense est gardée sur l'appareil et partira
+     au retour du réseau. Le reste demande une connexion. */
+  const garderPourPlusTard = () => {
+    if (table !== 'depenses' || id) return { message: t('off.onlyExpenses') };
+    derniereLigneEcrite = { ...donnees, user_id: uid(), id: `attente-${Date.now()}` };
+    mettreEnAttente(uid(), derniereLigneEcrite);
+    return null;
+  };
+  if (!navigator.onLine) return garderPourPlusTard();
+
   const envoyer = (contenu) => (id
     ? sb.from(table).update(contenu).eq('id', id).select()
     : sb.from(table).insert({ ...contenu, user_id: uid() }).select());
@@ -40,6 +52,7 @@ export async function ecrire(table, donnees, id) {
   const vide = { message: `Aucune ligne enregistrée dans « ${table} ». La base a accepté la requête sans écrire, ce qui vient en général d'une règle RLS incomplète sur cette table.` };
 
   let { data, error } = await envoyer(donnees);
+  if (error && erreurReseau(error)) return garderPourPlusTard();
   if (!error) {
     derniereLigneEcrite = data && data[0] ? data[0] : null;
     return derniereLigneEcrite ? null : vide;
@@ -77,8 +90,11 @@ export async function charger() {
   ]);
 
   if (charges.error || revenus.error || depenses.error) {
-    console.error(charges.error || revenus.error || depenses.error);
-    toast(t('common.loadError'), 'ko');
+    const erreur = charges.error || revenus.error || depenses.error;
+    const copie = erreurReseau(erreur) ? lireCopie(uid()) : null;
+    if (copie) return chargerCopie(copie);
+    console.error(erreur);
+    toast(t(erreurReseau(erreur) ? 'off.noCopy' : 'common.loadError'), 'ko');
     return false;
   }
 
@@ -89,10 +105,41 @@ export async function charger() {
   /* La table épargne peut manquer si la migration n'a pas encore été jouée. */
   etat.epargne = epargne.error ? [] : (epargne.data || []);
 
+  garderCopie(uid(), { profil: etat.profil, charges: etat.charges, revenus: etat.revenus, depenses: etat.depenses, epargne: etat.epargne });
+  etat.horsLigne = false;
+  bandeau(false);
+  return appliquer();
+}
+
+/* Sans réseau : la dernière copie gardée sur l'appareil. */
+function chargerCopie(copie) {
+  Object.assign(etat, { profil: copie.profil, charges: copie.charges, revenus: copie.revenus, depenses: copie.depenses, epargne: copie.epargne || [] });
+  etat.horsLigne = true;
+  bandeau(true, copie.le);
+  return appliquer();
+}
+
+function appliquer() {
+  /* Les dépenses pas encore envoyées s'affichent avec les autres. */
+  const attente = enAttente(uid());
+  if (attente.length) etat.depenses = [...attente, ...etat.depenses].sort((a, b) => (a.date < b.date ? 1 : -1));
+
   setDevise(etat.profil.devise || 'EUR');
   if (etat.profil.langue && etat.profil.langue !== langueCourante()) setLangue(etat.profil.langue);
 
   return true;
+}
+
+/* Au retour du réseau : envoie les dépenses gardées sur l'appareil. */
+export async function envoyerDepensesEnAttente() {
+  if (!enAttente(uid()).length) return 0;
+  await sb.auth.getSession(); // renouvelle la session si elle a expiré entre-temps
+  const n = await envoyerAttente(uid(), async (contenu) => {
+    const { data, error } = await sb.from('depenses').insert(contenu).select();
+    return error || (data && data[0] ? null : { message: 'refus' });
+  });
+  if (n) toast(t('off.sent', { n }));
+  return n;
 }
 
 /* Rafraîchir et redessiner l'écran. app.js fournit les vraies fonctions au

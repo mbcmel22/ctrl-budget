@@ -166,3 +166,12 @@ function majAnnee() {
 brancherRetourHaut();
 majAnnee();
 if (document.body) zoneToasts();
+
+/* ---------- Appli installable et utilisable sans réseau ----------
+   Le service worker ne change rien en ligne : il garde seulement une copie
+   des pages pour quand le réseau manque. */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('Mode hors ligne indisponible', e));
+  });
+}

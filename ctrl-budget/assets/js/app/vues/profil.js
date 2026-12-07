@@ -4,6 +4,7 @@ import { t, LANGUES, langueCourante } from '../../i18n.js';
 import { listeDevises } from '../../devises.js';
 import { deviseCourante, libelleTypeRevenu, euro } from '../../helpers.js';
 import { etat } from '../etat.js';
+import { estInstallee, peutInstaller, surIphone } from '../../hors-ligne.js';
 import { titrePage, videHtml } from '../gabarits.js';
 
 /* ---------------------- Profil ---------------------- */
@@ -67,6 +68,14 @@ export function vueProfil() {
       <button class="btn btn-principal" data-changer-mdp>${ech(t('prof.changePassword'))}</button>
       <button class="btn btn-secondaire" data-deconnexion>${ech(t('prof.logout'))}</button>
     </div>
+  </div>
+
+  <div class="carte" style="margin-bottom:16px">
+    <div class="carte-titre"><h2>${ech(t('inst.title'))}</h2></div>
+    ${estInstallee() ? `<p class="aide">${ech(t('inst.done'))}</p>` : `
+    <p class="aide" style="margin-bottom:14px">${ech(t('inst.text'))}</p>
+    ${peutInstaller() ? `<button class="btn btn-principal" data-installer>${ech(t('inst.button'))}</button>`
+      : `<p class="aide">${ech(t(surIphone() ? 'inst.iphone' : 'inst.other'))}</p>`}`}
   </div>
 
   <div class="carte">

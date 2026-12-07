@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { effacerCopies } from './hors-ligne.js';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
@@ -13,6 +14,13 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 /* Renvoie la session ou redirige vers la page de connexion. */
 export async function sessionRequise() {
   const { data, error } = await sb.auth.getSession();
+  /* Sans réseau, la session ne peut pas être renouvelée : on garde la
+     personne connectée sur cet appareil pour qu'elle voie ses dernières
+     données. Rien n'est envoyé tant que le réseau n'est pas revenu. */
+  if (!navigator.onLine && (error || !data.session)) {
+    const memoire = sessionGardee();
+    if (memoire) return memoire;
+  }
   if (error || !data.session) {
     window.location.replace('/connexion.html');
     return null;
@@ -20,7 +28,16 @@ export async function sessionRequise() {
   return data.session;
 }
 
+function sessionGardee() {
+  try {
+    const cle = Object.keys(localStorage).find((k) => /^sb-.+-auth-token$/.test(k));
+    const brut = cle && JSON.parse(localStorage.getItem(cle));
+    return brut && brut.user ? { user: brut.user } : null;
+  } catch { return null; }
+}
+
 export async function deconnexion() {
+  effacerCopies();
   /* La session locale est effacée quoi qu'il arrive : même si le serveur
      ne répond pas, l'utilisateur ne doit pas rester bloqué connecté. */
   try {

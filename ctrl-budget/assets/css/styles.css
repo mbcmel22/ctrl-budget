@@ -583,3 +583,7 @@ main.app { padding: 28px 0 90px; }
 .erreur-champ { margin: 6px 0 0; font-size: .85rem; font-weight: 600; color: var(--corail); }
 .erreur-champ::before { content: "⚠ "; }
 [aria-invalid="true"] { border-color: var(--corail) !important; border-width: 2px; }
+
+/* ---------- Sans réseau ---------- */
+.bandeau-hors-ligne { background: var(--ambre-fond); color: var(--ambre); font-weight: 600; font-size: .9rem; text-align: center; padding: 10px 16px; border-bottom: 1px solid var(--ligne); }
+.bandeau-hors-ligne[hidden] { display: none; }

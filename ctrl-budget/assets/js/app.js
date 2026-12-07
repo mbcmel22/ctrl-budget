@@ -1,7 +1,7 @@
 import { sessionRequise } from './supabase.js';
 import { toast, ech } from './ui.js';
 import { t } from './i18n.js';
-import { charger, vue, etat, brancherEcran } from './app/etat.js';
+import { charger, vue, etat, brancherEcran, envoyerDepensesEnAttente } from './app/etat.js';
 import { vueTableau } from './app/vues/tableau.js';
 import { vueCharges } from './app/vues/charges.js';
 import { vueDepenses } from './app/vues/depenses.js';
@@ -10,6 +10,7 @@ import { vueEpargne } from './app/vues/epargne.js';
 import { vueProfil } from './app/vues/profil.js';
 import { ouvrirDepense } from './app/formulaires/saisies.js';
 import { brancher } from './app/branchement.js';
+import { bandeau } from './hors-ligne.js';
 
 async function rafraichir() {
   try {
@@ -111,4 +112,16 @@ document.addEventListener('keydown', (e) => {
 
   if (etat.profil.prenom) document.getElementById('avatar').textContent = etat.profil.prenom[0].toUpperCase();
   rendre();
+
+  /* Raccourci « Ajouter une dépense » de l'icône de l'appli. */
+  if (new URLSearchParams(location.search).get('ajout') === 'depense') {
+    history.replaceState(null, '', location.pathname);
+    ouvrirDepense(null);
+  }
+
+  /* Dépenses saisies sans réseau : envoyées dès que possible. */
+  const synchroniser = async () => { if (await envoyerDepensesEnAttente()) await rafraichir(); else if (etat.horsLigne) await rafraichir(); };
+  window.addEventListener('online', synchroniser);
+  window.addEventListener('offline', () => { etat.horsLigne = true; bandeau(true); });
+  if (navigator.onLine) synchroniser();
 })();
