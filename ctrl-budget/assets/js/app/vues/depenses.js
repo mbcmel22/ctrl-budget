@@ -31,7 +31,7 @@ export function vueDepenses() {
   ${jours.length ? jours.map(([date, lignes]) => `
     <div class="carte" style="margin-bottom:12px">
       <div class="carte-titre">
-        <h3 style="font-size:.95rem;color:var(--ardoise)">${ech(dateFr(date))}</h3>
+        <h2 style="font-size:.95rem;color:var(--ardoise)">${ech(dateFr(date))}</h2>
         <span class="montant" style="font-weight:700">${ech(euro(somme(lignes)))}</span>
       </div>
       <ul class="liste">

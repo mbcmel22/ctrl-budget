@@ -1,6 +1,6 @@
 /* Fenêtres du compte : correction du solde, solde de départ, mot de passe. */
 import { messageErreur, sb } from '../../supabase.js';
-import { ouvrirModale, ech, toast, fermerModale } from '../../ui.js';
+import { ouvrirModale, ech, toast, fermerModale, erreurChamp } from '../../ui.js';
 import { t } from '../../i18n.js';
 import { moisCourant, euro, montantValide } from '../../helpers.js';
 import { etat, ecrire, rafraichir, uid } from '../etat.js';
@@ -52,7 +52,7 @@ export function ouvrirCorrectionSolde() {
 
   q('[data-valider]').onclick = async (e) => {
     const ecart = ecartCourant();
-    if (ecart === null) return toast(t('common.invalidAmount'), 'ko');
+    if (ecart === null) return erreurChamp(q('#cReel'), t('common.invalidAmount'));
     if (Math.abs(ecart) < 0.01) { fermerModale(); return toast(t('sav.adjustNone'), 'neutre'); }
 
     const donnees = {
@@ -86,7 +86,7 @@ export function ouvrirSoldeInitial() {
 
   fond.querySelector('[data-valider]').onclick = async (e) => {
     const montant = montantValide(fond.querySelector('#sInitial').value);
-    if (montant === null) return toast(t('common.invalidAmount'), 'ko');
+    if (montant === null) return erreurChamp(fond.querySelector('#sInitial'), t('common.invalidAmount'));
     e.target.disabled = true;
     const { error } = await sb.from('profiles').update({ epargne_initiale: montant }).eq('id', uid());
     e.target.disabled = false;

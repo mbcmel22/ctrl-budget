@@ -63,19 +63,19 @@ export function vueEpargne() {
 
   ${objectif > 0 ? `
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('sav.goal'))} · ${ech(libelleMois(etat.mois))}</h3><span class="montant" style="font-weight:700">${ech(euro(verse))} / ${ech(euro(objectif))}</span></div>
+    <div class="carte-titre"><h2>${ech(t('sav.goal'))} · ${ech(libelleMois(etat.mois))}</h2><span class="montant" style="font-weight:700">${ech(euro(verse))} / ${ech(euro(objectif))}</span></div>
     <div class="jauge"><i style="width:${progression.toFixed(1)}%;background:${verse >= objectif ? 'var(--menthe)' : 'var(--encre)'}"></i></div>
   </div>` : ''}
 
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('sav.evolution'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('sav.evolution'))}</h2></div>
     ${barres(douzeMois, { description: t('sav.evolution') })}
     ${rythme > 0 ? `<p class="aide" style="margin-top:12px">${ech(t('sav.projection', { m: euro(total + rythme * 12) }))}</p>` : ''}
   </div>
 
   <div class="carte">
     <div class="carte-titre">
-      <h3>${ech(t('sav.history'))}</h3>
+      <h2>${ech(t('sav.history'))}</h2>
       <button class="btn btn-fantome btn-sm" data-solde-initial>${ech(t('sav.editInitial'))} · ${ech(euro(etat.profil.epargne_initiale || 0))}</button>
     </div>
     ${mouvementsMois.length ? `<ul class="liste">

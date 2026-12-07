@@ -34,8 +34,21 @@ function rendre() {
   }
 }
 
+/* Après un nouveau rendu, le bouton qui avait le focus est remplacé par une
+   copie : on rend le focus à cette copie pour que le clavier et les lecteurs
+   d'écran ne repartent pas du haut de la page. */
+function reperer(el) {
+  if (!el || el === vue || !vue.contains(el)) return null;
+  const attr = [...el.attributes].find((a) => a.name.startsWith('data-')) || (el.id && { name: 'id', value: el.id });
+  if (!attr) return null;
+  const selecteur = attr.name === 'id' ? `#${CSS.escape(attr.value)}` : `[${attr.name}${attr.value ? `="${CSS.escape(attr.value)}"` : ''}]`;
+  return { selecteur, rang: [...vue.querySelectorAll(selecteur)].indexOf(el) };
+}
+
 function rendreVues() {
+  const repere = reperer(document.activeElement);
   traduireCoquille();
+  document.title = `${t(LIBELLES[etat.onglet])} · CTRL Budget`;
   document.querySelectorAll('.onglet').forEach((b) => {
     if (b.dataset.vue === etat.onglet) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -44,14 +57,19 @@ function rendreVues() {
   const vues = { tableau: vueTableau, charges: vueCharges, depenses: vueDepenses, credits: vueCredits, epargne: vueEpargne, reglages: vueProfil };
   vue.innerHTML = `<div class="conteneur">${vues[etat.onglet]()}</div>`;
   brancher();
+  if (repere && !document.querySelector('.modale-fond')) {
+    const cible = vue.querySelectorAll(repere.selecteur)[repere.rang] || vue.querySelector(repere.selecteur);
+    if (cible) cible.focus({ preventScroll: true });
+  }
 }
 
+const LIBELLES = {
+  tableau: 'nav.dashboard', charges: 'nav.charges', depenses: 'nav.expenses',
+  credits: 'nav.credits', epargne: 'nav.savings', reglages: 'nav.profile'
+};
+
 function traduireCoquille() {
-  const libelles = {
-    tableau: 'nav.dashboard', charges: 'nav.charges', depenses: 'nav.expenses',
-    credits: 'nav.credits', epargne: 'nav.savings', reglages: 'nav.profile'
-  };
-  document.querySelectorAll('.onglet').forEach((b) => { b.textContent = t(libelles[b.dataset.vue]); });
+  document.querySelectorAll('.onglet').forEach((b) => { b.textContent = t(LIBELLES[b.dataset.vue]); });
   const ajout = document.getElementById('btnAjoutRapide');
   if (ajout) ajout.textContent = t('nav.addExpense');
   const profil = document.querySelector('.etiquette-profil');

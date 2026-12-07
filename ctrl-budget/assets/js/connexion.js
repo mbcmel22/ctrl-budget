@@ -86,7 +86,7 @@ mdp.addEventListener('input', () => {
   const score = evaluer(mdp.value);
   const barre = force.querySelector('i');
   const largeurs = ['8%', '25%', '45%', '65%', '85%', '100%'];
-  const couleurs = ['#c74436', '#c74436', '#b8820c', '#b8820c', '#17876b', '#17876b'];
+  const couleurs = ['#b23a2d', '#b23a2d', '#8a6008', '#8a6008', '#147a60', '#147a60'];
   barre.style.width = largeurs[score];
   barre.style.background = couleurs[score];
 });

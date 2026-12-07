@@ -30,7 +30,7 @@ export function vueCharges() {
 
   <div class="carte">
     <div class="carte-titre">
-      <h3>${ech(t('charges.count', { n: filtrees.length }))}</h3>
+      <h2>${ech(t('charges.count', { n: filtrees.length }))}</h2>
       <span class="montant" style="font-weight:700;font-size:1.15rem">${ech(euro(somme(filtrees)))}</span>
     </div>
     ${filtrees.length ? `<ul class="liste">${filtrees.map(ligneCharge).join('')}</ul>` : videHtml(t('charges.empty'), t('charges.emptyHelp'))}

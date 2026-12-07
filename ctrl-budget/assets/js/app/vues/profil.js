@@ -13,7 +13,7 @@ export function vueProfil() {
   ${titrePage(t('nav.profile'), t('prof.subtitle'))}
 
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('prof.account'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('prof.account'))}</h2></div>
     <div class="ligne-item" style="border:none;padding-top:0">
       <span class="ligne-nom">${ech(etat.session.user.email)}<span class="ligne-meta">${ech(etat.profil.prenom ? t('prof.connectedAs', { n: etat.profil.prenom }) : t('prof.connected'))}</span></span>
       <span class="actions-ligne"><button class="btn btn-secondaire btn-sm" data-deconnexion>${ech(t('prof.logout'))}</button></span>
@@ -21,7 +21,7 @@ export function vueProfil() {
   </div>
 
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('prof.preferences'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('prof.preferences'))}</h2></div>
     <div class="ligne-champs">
       <div class="champ">
         <label for="rgLangue">${ech(t('prof.language'))}</label>
@@ -37,7 +37,7 @@ export function vueProfil() {
 
   <div class="carte" style="margin-bottom:16px">
     <div class="carte-titre">
-      <h3>${ech(t('prof.income'))}</h3>
+      <h2>${ech(t('prof.income'))}</h2>
       <button class="btn btn-principal btn-sm" data-nouveau-revenu>${ech(t('prof.newIncome'))}</button>
     </div>
     ${etat.revenus.length ? `<ul class="liste">${etat.revenus.map((r) => `
@@ -52,7 +52,7 @@ export function vueProfil() {
   </div>
 
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('prof.card'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('prof.card'))}</h2></div>
     <div class="ligne-champs">
       <div class="champ"><label for="rgPrenom">${ech(t('prof.firstName'))}</label><input id="rgPrenom" maxlength="40" value="${ech(etat.profil.prenom || '')}"></div>
       <div class="champ"><label for="rgObjectif">${ech(t('prof.savingsGoal'))}</label><input id="rgObjectif" type="number" step="0.01" min="0" value="${ech(etat.profil.objectif_epargne || 0)}"></div>
@@ -61,7 +61,7 @@ export function vueProfil() {
   </div>
 
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('prof.security'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('prof.security'))}</h2></div>
     <p class="aide" style="margin-bottom:14px">${ech(t('prof.securityText'))}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-principal" data-changer-mdp>${ech(t('prof.changePassword'))}</button>
@@ -70,7 +70,7 @@ export function vueProfil() {
   </div>
 
   <div class="carte">
-    <div class="carte-titre"><h3>${ech(t('prof.data'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('prof.data'))}</h2></div>
     <p class="aide" style="margin-bottom:14px">${ech(t('prof.dataText'))}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-secondaire" data-export="tout">${ech(t('prof.exportAll'))}</button>

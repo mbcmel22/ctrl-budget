@@ -26,7 +26,7 @@ export function vueCredits() {
   </div>
 
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('cred.yours'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('cred.yours'))}</h2></div>
     ${credits.length ? `<ul class="liste">${credits.map((c) => {
       const n = mensualitesRestantes(etat.mois, c.date_fin);
       return `<li class="ligne-item">
@@ -38,7 +38,7 @@ export function vueCredits() {
 
   ${liberations.length ? `
   <div class="carte">
-    <div class="carte-titre"><h3>${ech(t('cred.freed'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('cred.freed'))}</h2></div>
     <ul class="liste">
       ${liberations.map((c) => `<li class="ligne-item">
         <span class="ligne-nom">${ech(libelleMois(c.fin))}<span class="ligne-meta">${ech(t('cred.endOf', { l: c.libelle }))}</span></span>

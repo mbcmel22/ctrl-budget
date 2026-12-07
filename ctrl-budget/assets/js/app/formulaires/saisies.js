@@ -1,6 +1,6 @@
 /* Fenêtres de saisie : charge, dépense, revenu, mouvement d'épargne. */
 import { messageErreur } from '../../supabase.js';
-import { ouvrirModale, ech, toast, fermerModale } from '../../ui.js';
+import { ouvrirModale, ech, toast, fermerModale, erreurChamp } from '../../ui.js';
 import { t } from '../../i18n.js';
 import {
   libelleMois, deviner, nettoyerLibelle, montantValide, moisCourant
@@ -61,8 +61,8 @@ export function ouvrirCharge(charge) {
   q('[data-valider]').onclick = async (e) => {
     const libelle = nettoyerLibelle(q('#fLibelle').value);
     const montant = montantValide(q('#fMontant').value);
-    if (!libelle) return toast(t('common.labelRequired'), 'ko');
-    if (montant === null) return toast(t('common.invalidAmount'), 'ko');
+    if (!libelle) return erreurChamp(q('#fLibelle'), t('common.labelRequired'));
+    if (montant === null) return erreurChamp(q('#fMontant'), t('common.invalidAmount'));
 
     const jour = Number(q('#fJour').value);
     const debut = q('#fDebut').value;
@@ -135,9 +135,9 @@ export function ouvrirDepense(depense) {
     const libelle = nettoyerLibelle(q('#dLibelle').value);
     const montant = montantValide(q('#dMontant').value);
     const date = q('#dDate').value;
-    if (!libelle) return toast(t('common.labelRequired'), 'ko');
-    if (montant === null || montant === 0) return toast(t('common.invalidAmount'), 'ko');
-    if (!date) return toast(t('common.invalidAmount'), 'ko');
+    if (!libelle) return erreurChamp(q('#dLibelle'), t('common.labelRequired'));
+    if (montant === null || montant === 0) return erreurChamp(q('#dMontant'), t('common.invalidAmount'));
+    if (!date) return erreurChamp(q('#dDate'), t('common.invalidAmount'));
 
     const donnees = { libelle, montant, categorie: q('#dCategorie').value, date };
     e.target.disabled = true;
@@ -182,8 +182,8 @@ export function ouvrirRevenu(revenu) {
   q('[data-valider]').onclick = async (e) => {
     const libelle = nettoyerLibelle(q('#vLibelle').value);
     const montant = montantValide(q('#vMontant').value);
-    if (!libelle) return toast(t('common.labelRequired'), 'ko');
-    if (montant === null || montant === 0) return toast(t('common.invalidAmount'), 'ko');
+    if (!libelle) return erreurChamp(q('#vLibelle'), t('common.labelRequired'));
+    if (montant === null || montant === 0) return erreurChamp(q('#vMontant'), t('common.invalidAmount'));
 
     const recurrent = q('#vRecurrent').value === '1';
     const donnees = {
@@ -229,7 +229,7 @@ export function ouvrirMouvement(mouvement) {
   const q = (s) => fond.querySelector(s);
   q('[data-valider]').onclick = async (e) => {
     const montant = montantValide(q('#eMontant').value);
-    if (montant === null || montant === 0) return toast(t('common.invalidAmount'), 'ko');
+    if (montant === null || montant === 0) return erreurChamp(q('#eMontant'), t('common.invalidAmount'));
 
     const donnees = {
       libelle: nettoyerLibelle(q('#eLibelle').value) || null,

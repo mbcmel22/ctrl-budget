@@ -80,7 +80,7 @@ export function vueTableau() {
   </div>` : ''}
 
   <div class="carte" style="margin-bottom:16px">
-    <div class="carte-titre"><h3>${ech(t('dash.cumulative', { a: libelleMoisCourt(etat.mois), b: libelleMoisCourt(moisM1) }))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('dash.cumulative', { a: libelleMoisCourt(etat.mois), b: libelleMoisCourt(moisM1) }))}</h2></div>
     ${courbeComparaison(
       cumulParJour(etat.depenses, etat.mois).slice(0, s.moisEnCours ? s.jour : joursDuMois(etat.mois)),
       cumulParJour(etat.depenses, moisM1),
@@ -90,17 +90,17 @@ export function vueTableau() {
 
   <div class="grille grille-2" style="margin-bottom:16px">
     <div class="carte">
-      <div class="carte-titre"><h3>${ech(t('dash.whereMoney'))}</h3></div>
+      <div class="carte-titre"><h2>${ech(t('dash.whereMoney'))}</h2></div>
       ${parts.length ? donut(parts, parts.reduce((acc, p) => acc + p.montant, 0)) : videHtml(t('dash.nothingToSplit'), t('dash.nothingToSplitHelp'))}
     </div>
     <div class="carte">
-      <div class="carte-titre"><h3>${ech(t('dash.nextDebits'))}</h3></div>
+      <div class="carte-titre"><h2>${ech(t('dash.nextDebits'))}</h2></div>
       ${prochainsPrelevements(s)}
     </div>
   </div>
 
   <div class="carte">
-    <div class="carte-titre"><h3>${ech(t('dash.last6'))}</h3></div>
+    <div class="carte-titre"><h2>${ech(t('dash.last6'))}</h2></div>
     ${barres(historique, { description: t('dash.last6') })}
   </div>`;
 }
