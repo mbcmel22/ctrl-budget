@@ -1,0 +1,43 @@
+# Réveil de la base Supabase.
+#
+# L'offre gratuite de Supabase met un projet en pause après environ une semaine
+# sans activité. Cette tâche envoie une petite lecture à la base tous les deux jours.
+#
+# - Elle utilise la clé publique déjà présente dans config.js, rien de secret.
+# - Sans compte connecté, la base ne renvoie aucune ligne : aucune donnée n'est lue.
+# - Si la base ne répond pas, la tâche échoue et GitHub prévient par e-mail.
+# - GitHub coupe les tâches programmées d'un dépôt public après 60 jours sans
+#   activité : il faut alors la réactiver dans l'onglet Actions.
+name: Réveil de la base
+
+on:
+  schedule:
+    - cron: '23 4 */2 * *' # tous les deux jours, vers 4 h 23 (UTC)
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+
+permissions:
+  contents: read
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire la base une fois
+        run: |
+          config=ctrl-budget/assets/js/config.js
+          url=$(sed -nE "s/^export const SUPABASE_URL = '([^']+)'.*/\1/p" "$config")
+          cle=$(sed -nE "s/^export const SUPABASE_ANON_KEY = '([^']+)'.*/\1/p" "$config")
+          if [ -z "$url" ] || [ -z "$cle" ]; then
+            echo "::error::Adresse ou clé publique introuvable dans $config"
+            exit 1
+          fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+            --retry 3 --retry-delay 20 --retry-all-errors \
+            -H "apikey: $cle" "$url/rest/v1/profiles?select=id&limit=1") || true
+          echo "Réponse de la base : $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::La base ne répond pas (code $code). Elle est peut-être en pause : la réactiver depuis le tableau de bord Supabase."
+            exit 1
+          fi
