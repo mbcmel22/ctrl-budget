@@ -5,9 +5,9 @@ import { euroArrondi, euro } from './helpers.js';
 import { ech } from './ui.js';
 
 const ENCRE = '#16274a';
-const CLAIR = '#b9c4da';
+const CLAIR = '#8792ab';
 const LIGNE = '#e3e8f2';
-const ARDOISE = '#64708c';
+const ARDOISE = '#5d6985';
 
 /* ---------- Courbe cumulée : mois en cours vs mois précédent ---------- */
 export function courbeComparaison(actuel, precedent, options = {}) {
@@ -33,12 +33,18 @@ export function courbeComparaison(actuel, precedent, options = {}) {
   }
 
   const dernier = actuel.length - 1;
+  // Résumé chiffré pour les lecteurs d'écran : où l'on en est, comparé au même jour du mois précédent.
+  let resume = options.description || 'Cumul des dépenses du mois comparé au mois précédent';
+  if (!options.description && actuel.length) {
+    const avant = precedent[Math.min(dernier, precedent.length - 1)];
+    resume += `. Jour ${dernier + 1} : ${euro(actuel[dernier])}` + (avant !== undefined ? `, contre ${euro(avant)} au même jour du mois précédent` : '');
+  }
   const pointFinal = actuel.length
     ? `<circle cx="${x(dernier).toFixed(1)}" cy="${y(actuel[dernier]).toFixed(1)}" r="4.5" fill="${ENCRE}" stroke="#fff" stroke-width="2"/>`
     : '';
 
   return `
-  <svg class="graph" viewBox="0 0 ${L} ${H}" role="img" aria-label="${ech(options.description || 'Cumul des dépenses du mois comparé au mois précédent')}">
+  <svg class="graph" viewBox="0 0 ${L} ${H}" role="img" aria-label="${ech(resume)}">
     ${grilles}${jours}
     ${precedent.length ? `<path d="${chemin(precedent)}" fill="none" stroke="${CLAIR}" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>` : ''}
     ${actuel.length ? `<path d="${aire(actuel)}" fill="rgba(22,39,74,.07)"/><path d="${chemin(actuel)}" fill="none" stroke="${ENCRE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
@@ -68,7 +74,7 @@ export function donut(parts, total) {
 
   return `
   <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
-    <svg class="graph" style="width:200px;flex:0 0 200px" viewBox="0 0 ${taille} ${taille}" role="img" aria-label="Répartition par catégorie">
+    <svg class="graph" style="width:200px;flex:0 0 200px" viewBox="0 0 ${taille} ${taille}" role="img" aria-label="${ech(`Répartition par catégorie, ${euro(total)} au total. Détail dans la liste qui suit.`)}">
       <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${LIGNE}" stroke-width="${ep}"/>
       ${arcs}
       <text x="${c}" y="${c - 2}" text-anchor="middle" font-size="20" font-weight="700" fill="${ENCRE}">${ech(euroArrondi(total))}</text>
@@ -104,12 +110,15 @@ export function barres(series, options = {}) {
   const barresHtml = series.map((s, i) => {
     const cx = gG + largeurZone * i + largeurZone / 2;
     const hauteur = Math.max(2, H - gB - y(s.valeur));
-    const couleur = s.actif ? ENCRE : '#9fadc9';
+    const couleur = s.actif ? ENCRE : '#8792ab';
     return `<g>
       <rect x="${(cx - largeur / 2).toFixed(1)}" y="${y(s.valeur).toFixed(1)}" width="${largeur.toFixed(1)}" height="${hauteur.toFixed(1)}" rx="5" fill="${couleur}"><title>${ech(s.libelle)} : ${ech(euro(s.valeur))}</title></rect>
       <text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${ARDOISE}">${ech(s.libelle)}</text>
     </g>`;
   }).join('');
 
-  return `<svg class="graph" viewBox="0 0 ${L} ${H}" role="img" aria-label="${ech(options.description || 'Historique mensuel')}">${grilles}${barresHtml}</svg>`;
+  // Les valeurs en toutes lettres, pour les lecteurs d'écran.
+  const valeurs = series.map((s) => `${s.libelle} : ${euro(s.valeur)}`).join(', ');
+  const description = `${options.description || 'Historique mensuel'}. ${valeurs}`;
+  return `<svg class="graph" viewBox="0 0 ${L} ${H}" role="img" aria-label="${ech(description)}">${grilles}${barresHtml}</svg>`;
 }

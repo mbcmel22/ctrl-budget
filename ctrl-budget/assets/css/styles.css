@@ -12,14 +12,14 @@
   --brume: #f5f7fb;
   --brume-2: #eef2f9;
   --ligne: #e3e8f2;
-  --ardoise: #64708c;
-  --ardoise-clair: #8d97ad;
+  --ardoise: #5d6985;
+  --ardoise-clair: #636e89;
 
-  --menthe: #17876b;
+  --menthe: #147a60;
   --menthe-fond: #e6f4ef;
-  --ambre: #b8820c;
+  --ambre: #8a6008;
   --ambre-fond: #fdf3dd;
-  --corail: #c74436;
+  --corail: #b23a2d;
   --corail-fond: #fcecea;
 
   /* Typo */
@@ -131,10 +131,10 @@ input, select, textarea {
   padding: 12px 14px; min-height: 46px; transition: border-color .15s ease, box-shadow .15s ease;
 }
 input:focus, select:focus, textarea:focus {
-  outline: none; border-color: var(--encre); box-shadow: 0 0 0 3px rgba(22, 39, 74, .1);
+  outline: none; border-color: var(--encre); box-shadow: 0 0 0 3px #4d7ac7;
 }
 input::placeholder { color: var(--ardoise-clair); }
-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364708c' d='M6 8 0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235d6985' d='M6 8 0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; }
 .aide { font-size: .82rem; color: var(--ardoise); margin: 6px 0 0; }
 .erreur-champ { color: var(--corail); font-size: .85rem; margin-top: 6px; }
 .ligne-champs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -153,7 +153,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin-bottom: 16px;
 }
-.carte-titre h3 { margin: 0; font-size: 1.05rem; }
+.carte-titre h2, .carte-titre h3 { margin: 0; font-size: 1.05rem; }
 
 .grille { display: grid; gap: 16px; }
 .grille-2 { grid-template-columns: repeat(2, 1fr); }
@@ -413,7 +413,7 @@ main.app { padding: 28px 0 90px; }
   position: sticky; top: -26px; z-index: 3; background: #fff;
   padding: 4px 0 12px; margin: 0 0 16px; border-bottom: 1px solid var(--ligne);
 }
-.modale-entete h3 { margin: 0; font-size: 1.05rem; }
+.modale-entete h2 { margin: 0; font-size: 1.05rem; }
 /* La barre de validation reste visible même sur un formulaire long. */
 .modale .onb-actions {
   position: sticky; bottom: -26px; z-index: 3; background: #fff;
@@ -578,3 +578,12 @@ main.app { padding: 28px 0 90px; }
 @media print {
   .entete, .onglets, .haut, .btn { display: none !important; }
 }
+
+/* ---------- Accessibilité : erreurs de saisie ---------- */
+.erreur-champ { margin: 6px 0 0; font-size: .85rem; font-weight: 600; color: var(--corail); }
+.erreur-champ::before { content: "⚠ "; }
+[aria-invalid="true"] { border-color: var(--corail) !important; border-width: 2px; }
+
+/* ---------- Sans réseau ---------- */
+.bandeau-hors-ligne { background: var(--ambre-fond); color: var(--ambre); font-weight: 600; font-size: .9rem; text-align: center; padding: 10px 16px; border-bottom: 1px solid var(--ligne); }
+.bandeau-hors-ligne[hidden] { display: none; }
